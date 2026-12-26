@@ -1,0 +1,6 @@
+#!/bin/bash
+# Stand-in for ssh. "ssh -T git@github.com" exits 1 when the key is accepted.
+PATH=/usr/bin:/bin
+echo "ssh $*" >> "$MOCK_LOG"
+[ -n "$MOCK_SSH_READS_STDIN" ] && cat > /dev/null
+exit "${MOCK_SSH_EXIT:-1}"

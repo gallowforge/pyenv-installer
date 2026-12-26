@@ -1,0 +1,32 @@
+name: proof
+on:
+  push:
+    branches: [proof-brace-group]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cuts:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+      - name: The files under test are the committed ones
+        run: |
+          cmp bin/pyenv-installer .proof/in/installer-fix.sh
+          git show HEAD~2:bin/pyenv-installer | cmp - .proof/in/installer.sh
+          git log --format='%H %s' -3
+      - name: Every cut and every scenario, with /bin/bash and a stand-in git
+        run: |
+          uname -a
+          /bin/bash --version | head -1
+          export INBOX=1 BASH_BIN=/bin/bash WORK="$RUNNER_TEMP/w" MOCK="$PWD/.proof/mock" SRC="$PWD/.proof"
+          mkdir -p "$WORK" "$RUNNER_TEMP/out"
+          python3 .proof/cuts.py direct .proof/in/installer.sh "$RUNNER_TEMP/out/a.json"
+          python3 .proof/cuts.py direct .proof/in/installer-fix.sh "$RUNNER_TEMP/out/b.json"
+          python3 .proof/scen.py

@@ -1,0 +1,7 @@
+#!/bin/bash
+# Stand-in for curl, for the pyenv.run wrapper: hands out the first MOCK_CURL_BYTES bytes
+# of MOCK_CURL_FILE and exits MOCK_CURL_EXIT (18 is curl's "transfer closed early").
+PATH=/usr/bin:/bin
+echo "curl $*" >> "$MOCK_LOG"
+if [ -n "$MOCK_CURL_BYTES" ]; then head -c "$MOCK_CURL_BYTES" "$MOCK_CURL_FILE"; else cat "$MOCK_CURL_FILE"; fi
+exit "${MOCK_CURL_EXIT:-0}"
