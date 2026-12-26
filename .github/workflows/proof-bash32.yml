@@ -1,0 +1,31 @@
+name: proof-bash32
+on:
+  push:
+    branches: [proof-brace-group]
+    paths: [.github/workflows/proof-bash32.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bash32:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 4
+      - name: The files under test are the committed ones
+        run: |
+          cmp bin/pyenv-installer .proof/in/installer-fix.sh
+          git show 2fd8534432a7d8c6438b078f233f6a57def380cc~1:bin/pyenv-installer | cmp - .proof/in/installer.sh
+      - name: Every cut and every scenario, with Bash 3.2 (the bash:3.2 image) and a stand-in git
+        run: |
+          docker run --rm -v "$PWD/.proof:/s:ro" bash:3.2 /usr/local/bin/bash -c '
+            set -e
+            apk add --no-cache python3 > /dev/null
+            [ -e /bin/bash ] || ln -s /usr/local/bin/bash /bin/bash
+            /bin/bash --version | head -1
+            export INBOX=1 BASH_BIN=/bin/bash WORK=/w MOCK=/s/mock SRC=/s
+            mkdir -p /w /o
+            python3 /s/cuts.py direct /s/in/installer.sh /o/a.json
+            python3 /s/cuts.py direct /s/in/installer-fix.sh /o/b.json
+            python3 /s/scen.py'
