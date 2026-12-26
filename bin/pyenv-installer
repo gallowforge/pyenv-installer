@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 
+{
+# The rest of this script is one group in braces. bash reads a group up to its
+# closing brace before it runs any of it. Piped in from curl, a download that
+# stops early is then a syntax error and nothing runs. Read line by line, bash
+# would run the part that arrived and can exit 0 with pyenv installed in part.
+
 set -e
 [ -n "$PYENV_DEBUG" ] && set -x
 
@@ -95,3 +101,4 @@ if ! command -v pyenv 1>/dev/null; then
     "${PYENV_ROOT}/bin/pyenv" virtualenv-init || true
   } >&2
 fi
+}
